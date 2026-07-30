@@ -1,0 +1,112 @@
+:root {
+    --background-main: #080d19;
+    --background-card: rgba(17, 25, 43, 0.94);
+    --background-card-hover: rgba(22, 32, 54, 0.98);
+    --border-color: rgba(133, 151, 190, 0.20);
+    --text-primary: #f7f8fc;
+    --text-secondary: #aeb8ce;
+    --text-muted: #7f8ba3;
+    --purple-primary: #8b5cf6;
+    --purple-secondary: #c026d3;
+
+    --gradient-primary: linear-gradient(
+        135deg,
+        #4f46e5 0%,
+        #7c3aed 50%,
+        #c026d3 100%
+    );
+
+    --shadow-card: 0 16px 45px rgba(0, 0, 0, 0.22);
+}
+
+
+/*
+No se oculta el encabezado ni la barra de herramientas
+porque contienen el control para abrir el sidebar.
+*/
+header[data-testid="stHeader"] {
+    background: rgba(8, 13, 25, 0.96) !important;
+}
+
+
+/* Oculta solamente el pie de página y el menú principal */
+#MainMenu {
+    visibility: hidden;
+}
+
+footer {
+    visibility: hidden;
+}
+
+
+/* Fondo principal */
+.stApp {
+    background:
+        radial-gradient(
+            circle at top right,
+            rgba(74, 39, 160, 0.16),
+            transparent 32%
+        ),
+        radial-gradient(
+            circle at bottom left,
+            rgba(14, 116, 144, 0.10),
+            transparent 30%
+        ),
+        var(--background-main);
+
+    color: var(--text-primary);
+}
+
+
+/* Área de contenido */
+.block-container {
+    max-width: 1500px;
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+    padding-left: 2rem;
+    padding-right: 2rem;
+}
+
+
+/* Tipografía */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+label {
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+
+h1,
+h2,
+h3 {
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+}
+
+
+/* Barra de desplazamiento */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+
+::-webkit-scrollbar-track {
+    background: var(--background-main);
+}
+
+
+::-webkit-scrollbar-thumb {
+    background: rgba(139, 92, 246, 0.55);
+    border-radius: 20px;
+}
+
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(192, 38, 211, 0.75);
+}

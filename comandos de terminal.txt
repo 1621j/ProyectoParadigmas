@@ -1,0 +1,19 @@
+python --versión
+
+python -m venv venv  ( se crea la carpeta venv)
+
+.\venv\Scripts\Activate.ps1
+
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+.\venv\Scripts\Activate.ps1
+
+python -m pip install --upgrade pip
+
+
+
+correr la aplikcacion
+pip install streamlit pandas numpy plotly scikit-learn openpyxl scipy
+
+streamlit run app.py
+
