@@ -30,6 +30,7 @@ from views.graficos_view import (
 )
 from views.outliers_view import mostrar_outliers
 from views.resumen_view import mostrar_resumen
+from views.limpieza_view import mostrar_limpieza
 
 
 st.set_page_config(
@@ -108,32 +109,113 @@ def ejecutar_aplicacion():
     )
 
     if archivo is None:
+
+        st.session_state.pop(
+            "df_limpio",
+            None
+        )
+
+        st.session_state.pop(
+            "archivo_actual",
+            None
+        )
+
         mostrar_informacion_sidebar()
         mostrar_pantalla_inicial()
+
         return
 
     try:
-        with st.spinner("Procesando archivo..."):
-            df = cargar_archivo(archivo)
+
+        with st.spinner(
+            "Procesando archivo..."
+        ):
+
+            df = cargar_archivo(
+                archivo
+            )
 
     except Exception as error:
+
         st.error(
             f"No fue posible procesar el archivo: {error}"
         )
+
         return
 
-    resumen = obtener_resumen_general(df)
-    tipos = detectar_tipos_columnas(df)
-    estadisticas = calcular_estadisticas(df)
-    indicadores = calcular_indicadores_dashboard(df)
+    # -------------------------------------------------
+    # CONTROL DEL ARCHIVO ACTUAL
+    # -------------------------------------------------
 
-    st.sidebar.subheader("Navegación")
+    identificador_archivo = (
+        archivo.name,
+        archivo.size
+    )
+
+    # Si se cargó un archivo diferente,
+    # se elimina la limpieza anterior.
+
+    if st.session_state.get(
+        "archivo_actual"
+    ) != identificador_archivo:
+
+        st.session_state[
+            "archivo_actual"
+        ] = identificador_archivo
+
+        st.session_state.pop(
+            "df_limpio",
+            None
+        )
+
+    # -------------------------------------------------
+    # DATAFRAME ACTIVO
+    # -------------------------------------------------
+
+    if "df_limpio" in st.session_state:
+
+        df_activo = st.session_state[
+            "df_limpio"
+        ]
+
+    else:
+
+        df_activo = df
+
+    # -------------------------------------------------
+    # PROCESAMIENTO DEL DATASET
+    # -------------------------------------------------
+
+    resumen = obtener_resumen_general(
+        df_activo
+    )
+
+    tipos = detectar_tipos_columnas(
+        df_activo
+    )
+
+    estadisticas = calcular_estadisticas(
+        df_activo
+    )
+
+    indicadores = calcular_indicadores_dashboard(
+        df_activo
+    )
+
+    # -------------------------------------------------
+    # NAVEGACIÓN
+    # -------------------------------------------------
+
+    st.sidebar.subheader(
+        "Navegación"
+    )
 
     opcion = st.sidebar.radio(
         "Selecciona una sección",
         [
             "⌂  Resumen",
             "☰  Variables y estadísticas",
+            "🧹  Limpieza de datos",
             "▥  Histograma",
             "◫  Diagrama de caja",
             "◉  Variables categóricas",
@@ -146,24 +228,36 @@ def ejecutar_aplicacion():
 
     mostrar_informacion_sidebar()
 
+    # -------------------------------------------------
+    # RESUMEN
+    # -------------------------------------------------
+
     if opcion == "⌂  Resumen":
 
         mostrar_tarjetas(
             filas=resumen["filas"],
             columnas=resumen["columnas"],
-            numericas=indicadores["numericas"],
-            categoricas=indicadores["categoricas"],
+            numericas=indicadores[
+                "numericas"
+            ],
+            categoricas=indicadores[
+                "categoricas"
+            ],
             porcentaje_outliers=indicadores[
                 "porcentaje_outliers"
             ]
         )
 
         mostrar_resumen(
-            df,
+            df_activo,
             resumen
         )
 
         mostrar_banner_final()
+
+    # -------------------------------------------------
+    # ESTADÍSTICAS
+    # -------------------------------------------------
 
     elif opcion == "☰  Variables y estadísticas":
 
@@ -172,29 +266,75 @@ def ejecutar_aplicacion():
             estadisticas
         )
 
+    # -------------------------------------------------
+    # LIMPIEZA
+    # -------------------------------------------------
+
+    elif opcion == "🧹  Limpieza de datos":
+
+        mostrar_limpieza(
+            df
+        )
+
+    # -------------------------------------------------
+    # HISTOGRAMA
+    # -------------------------------------------------
+
     elif opcion == "▥  Histograma":
 
-        mostrar_histograma(df)
+        mostrar_histograma(
+            df_activo
+        )
+
+    # -------------------------------------------------
+    # DIAGRAMA DE CAJA
+    # -------------------------------------------------
 
     elif opcion == "◫  Diagrama de caja":
 
-        mostrar_boxplot(df)
+        mostrar_boxplot(
+            df_activo
+        )
+
+    # -------------------------------------------------
+    # VARIABLES CATEGÓRICAS
+    # -------------------------------------------------
 
     elif opcion == "◉  Variables categóricas":
 
-        mostrar_categorias(df)
+        mostrar_categorias(
+            df_activo
+        )
+
+    # -------------------------------------------------
+    # CORRELACIÓN
+    # -------------------------------------------------
 
     elif opcion == "⛓  Correlación":
 
-        mostrar_correlacion(df)
+        mostrar_correlacion(
+            df_activo
+        )
+
+    # -------------------------------------------------
+    # OUTLIERS
+    # -------------------------------------------------
 
     elif opcion == "△  Casos atípicos":
 
-        mostrar_outliers(df)
+        mostrar_outliers(
+            df_activo
+        )
+
+    # -------------------------------------------------
+    # CLUSTERING
+    # -------------------------------------------------
 
     elif opcion == "◎  Agrupamiento":
 
-        mostrar_clustering(df)
+        mostrar_clustering(
+            df_activo
+        )
 
 
 if __name__ == "__main__":
